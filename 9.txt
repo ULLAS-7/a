@@ -1,0 +1,68 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+    int maxQueue, packetSize, minThreshold, maxThreshold, n;
+    double maxProbability, wq;
+
+    cout << "Enter maximum queue capacity: ";
+    cin >> maxQueue;
+    cout << "Enter packet size: ";
+    cin >> packetSize;
+    cout << "Enter minimum threshold: ";
+    cin >> minThreshold;
+    cout << "Enter maximum threshold: ";
+    cin >> maxThreshold;
+    cout << "Enter maximum drop probability (0 to 1): ";
+    cin >> maxProbability;
+    cout << "Enter queue weight (0 to 1): ";
+    cin >> wq;
+    cout << "Enter number of packets: ";
+    cin >> n;
+
+    if (maxQueue <= 0 || packetSize <= 0 ||
+        minThreshold < 0 || maxThreshold <= minThreshold ||
+        maxThreshold > maxQueue || maxProbability < 0 ||
+        maxProbability > 1 || wq < 0 || wq > 1 || n < 0) {
+        cout << "Invalid input\n";
+        return 0;
+    }
+
+    srand((unsigned)time(nullptr));
+    double avg = 0.0;
+    int queueSize = 0;
+
+    for (int i = 1; i <= n; ++i) {
+        avg = (1.0 - wq) * avg + wq * queueSize;
+
+        double p;
+        if (avg < minThreshold) p = 0.0;
+        else if (avg >= maxThreshold) p = 1.0;
+        else p = maxProbability *
+                 (avg - minThreshold) /
+                 (maxThreshold - minThreshold);
+
+        double r = (double)rand() / RAND_MAX;
+
+        cout << "\nIncoming packet " << i
+             << " (size: " << packetSize << ")\n";
+        cout << "Average queue size: " << avg << '\n';
+        cout << "Drop probability: " << p << '\n';
+
+        if (r < p) {
+            cout << "Packet dropped by RED\n";
+        } else if (queueSize + packetSize > maxQueue) {
+            cout << "Packet dropped: queue overflow\n";
+        } else {
+            queueSize += packetSize;
+            cout << "Packet accepted\n";
+        }
+
+        if (queueSize > 0)
+            queueSize = max(0, queueSize - packetSize);
+        cout << "Current queue size: " << queueSize << '\n';
+    }
+    return 0;
+}

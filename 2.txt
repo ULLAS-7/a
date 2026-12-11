@@ -1,0 +1,56 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <random>
+#include <ctime>
+using namespace std;
+
+struct Frame {
+    int seqNo;
+    string data;
+};
+
+int main() {
+    string message;
+    int chunkSize;
+
+    cout << "Enter the message to be transmitted: ";
+    getline(cin, message);
+    cout << "Enter the frame chunk size: ";
+    cin >> chunkSize;
+
+    if (chunkSize <= 0) {
+        cout << "Invalid chunk size\n";
+        return 0;
+    }
+
+    vector<Frame> frames;
+    int seq = 0;
+
+    for (int i = 0; i < (int)message.length(); i += chunkSize) {
+        frames.push_back({seq++, message.substr(i, chunkSize)});
+    }
+
+    mt19937 rng((unsigned)time(nullptr));
+    shuffle(frames.begin(), frames.end(), rng);
+
+    cout << "\nFrames received out of order:\n";
+    for (const auto &f : frames)
+        cout << f.seqNo << "\t" << f.data << '\n';
+
+    sort(frames.begin(), frames.end(),
+         [](const Frame &a, const Frame &b) {
+             return a.seqNo < b.seqNo;
+         });
+
+    cout << "\nFrames after sorting:\n";
+    string reconstructed;
+    for (const auto &f : frames) {
+        cout << f.seqNo << "\t" << f.data << '\n';
+        reconstructed += f.data;
+    }
+
+    cout << "\nReconstructed message: " << reconstructed << '\n';
+    return 0;
+}

@@ -1,0 +1,36 @@
+# Host name
+hostname
+
+# IP addresses and network interfaces
+ip addr
+ip -brief address
+
+# MAC addresses and link status
+ip link
+
+# Default gateway / routing table
+ip route
+ip route show default
+
+# Detailed interface information
+nmcli device show
+
+# Active TCP connections and listening ports
+netstat -ant
+netstat -lnt
+
+# All sockets (TCP and UDP), numeric addresses/ports
+netstat -tuln
+netstat -an
+
+# Interface statistics (bytes, packets, errors, drops)
+netstat -i
+
+# Kernel IP routing table
+netstat -rn
+
+# IPv4/IPv6 protocol statistics
+netstat -s
+
+# Display numeric addresses and ports
+netstat -n

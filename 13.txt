@@ -1,0 +1,97 @@
+# File: prog6.tcl
+set ns [new Simulator]
+set tracefile [open p6.tr w]
+$ns trace-all $tracefile
+set namfile [open p6.nam w]
+$ns namtrace-all-wireless $namfile 1500 1500
+
+set topo [new Topography]
+$topo load_flatgrid 1500 1500
+
+create-god 6
+
+$ns node-config -adhocRouting DSDV \
+    -llType LL \
+    -macType Mac/802_11 \
+    -ifqType Queue/DropTail \
+    -ifqLen 20 \
+    -phyType Phy/WirelessPhy \
+    -channelType Channel/WirelessChannel \
+    -propType Propagation/TwoRayGround \
+    -antType Antenna/OmniAntenna \
+    -topoInstance $topo \
+    -agentTrace ON \
+    -routerTrace ON \
+    -macTrace ON
+
+for {set i 0} {$i < 6} {incr i} {
+    set n($i) [$ns node]
+}
+
+# Initial node positions (x, y)
+$n(0) set X_ 620
+$n(0) set Y_ 501
+$n(0) set Z_ 0.0
+$n(1) set X_ 450
+$n(1) set Y_ 340
+$n(1) set Z_ 0.0
+$n(2) set X_ 725
+$n(2) set Y_ 396
+$n(2) set Z_ 0.0
+$n(3) set X_ 970
+$n(3) set Y_ 190
+$n(3) set Z_ 0.0
+$n(4) set X_ 530
+$n(4) set Y_ 131
+$n(4) set Z_ 0.0
+$n(5) set X_ 964
+$n(5) set Y_ 177
+$n(5) set Z_ 0.0
+
+# UDP connection: node 0 -> node 4
+set udp0 [new Agent/UDP]
+$ns attach-agent $n(0) $udp0
+set null0 [new Agent/Null]
+$ns attach-agent $n(4) $null0
+$ns connect $udp0 $null0
+$udp0 set packetSize_ 1500
+
+# TCP connection: node 3 -> node 5
+set tcp0 [new Agent/TCP]
+$ns attach-agent $n(3) $tcp0
+set sink0 [new Agent/TCPSink]
+$ns attach-agent $n(5) $sink0
+$ns connect $tcp0 $sink0
+
+# Applications
+set cbr0 [new Application/Traffic/CBR]
+$cbr0 attach-agent $udp0
+$cbr0 set packetSize_ 1000
+$cbr0 set rate_ 1.0Mb
+$cbr0 set random_ 0
+
+set ftp0 [new Application/FTP]
+$ftp0 attach-agent $tcp0
+
+# Mobility events
+$ns at 70.0 "$n(4) setdest 700 600 20"
+$ns at 100.0 "$n(4) setdest 300 300 20"
+$ns at 150.0 "$n(4) setdest 900 900 20"
+
+proc finish {} {
+    global ns tracefile namfile
+    $ns flush-trace
+    close $tracefile
+    close $namfile
+    set drops [exec grep -c "^D" p6.tr]
+    puts "Number of packets dropped is: $drops"
+    exec nam p6.nam &
+    exit 0
+}
+
+$ns at 1.0 "$cbr0 start"
+$ns at 2.0 "$ftp0 start"
+$ns at 180.0 "$cbr0 stop"
+$ns at 200.0 "$ftp0 stop"
+$ns at 200.0 "finish"
+$ns run

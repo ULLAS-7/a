@@ -1,0 +1,91 @@
+// File: leaky_bucket.cpp
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int bucketSize, packetSize, outputRate, n;
+    int bucket = 0;
+
+    cout << "Enter bucket capacity: ";
+    cin >> bucketSize;
+    cout << "Enter packet size: ";
+    cin >> packetSize;
+    cout << "Enter output rate: ";
+    cin >> outputRate;
+    cout << "Enter number of incoming packets: ";
+    cin >> n;
+
+    if (bucketSize <= 0 || packetSize <= 0 ||
+        outputRate <= 0 || n < 0) {
+        cout << "Invalid input\n";
+        return 0;
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        cout << "\nIncoming packet " << i
+             << " (size: " << packetSize << ")\n";
+
+        if (bucket + packetSize <= bucketSize) {
+            bucket += packetSize;
+            cout << "Packet accepted\n";
+        } else {
+            cout << "Packet dropped: bucket overflow\n";
+        }
+
+        int sent = min(bucket, outputRate);
+        bucket -= sent;
+        cout << "Data sent: " << sent << '\n';
+        cout << "Remaining in bucket: " << bucket << '\n';
+    }
+
+    while (bucket > 0) {
+        int sent = min(bucket, outputRate);
+        bucket -= sent;
+        cout << "\nData sent: " << sent
+             << "\nRemaining in bucket: " << bucket << '\n';
+    }
+    return 0;
+}
+
+// File: token_bucket.cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int bucketSize, packetSize, tokenRate, tokens, n;
+
+    cout << "Enter bucket capacity: ";
+    cin >> bucketSize;
+    cout << "Enter packet size: ";
+    cin >> packetSize;
+    cout << "Enter token generation rate: ";
+    cin >> tokenRate;
+    cout << "Enter initial tokens: ";
+    cin >> tokens;
+    cout << "Enter number of incoming packets: ";
+    cin >> n;
+
+    if (bucketSize <= 0 || packetSize <= 0 ||
+        tokenRate < 0 || tokens < 0 || n < 0 ||
+        tokens > bucketSize) {
+        cout << "Invalid input\n";
+        return 0;
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        tokens = min(bucketSize, tokens + tokenRate);
+
+        cout << "\nIncoming packet " << i
+             << " (size: " << packetSize << ")\n";
+
+        if (tokens >= packetSize) {
+            tokens -= packetSize;
+            cout << "Packet transmitted\n";
+        } else {
+            cout << "Packet dropped: insufficient tokens\n";
+        }
+        cout << "Available tokens: " << tokens << '\n';
+    }
+    return 0;
+}
